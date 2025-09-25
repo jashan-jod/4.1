@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Employee Management (Browser CLI)</title>
+  <style>
+    body {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace;
+      background:#0b0b0b;
+      color:#e6e6e6;
+      display:flex;
+      gap:20px;
+      padding:24px;
+      height:100vh;
+      box-sizing:border-box;
+    }
+    .panel {
+      width:420px;
+      background:#0f1720;
+      border-radius:6px;
+      box-shadow:0 6px 18px rgba(0,0,0,.6);
+      padding:18px;
+    }
+    h1 { font-size:18px; margin:0 0 10px; }
+    .menu button {
+      display:block;
+      width:100%;
+      margin:8px 0;
+      padding:10px 12px;
+      background:#111827;
+      color:#e6e6e6;
+      border:1px solid #1f2937;
+      border-radius:4px;
+      cursor:pointer;
+      text-align:left;
+    }
+    .menu button:disabled { opacity:.45; cursor:not-allowed; }
+    .output {
+      flex:1;
+      background:#020305;
+      border-radius:6px;
+      padding:18px;
+      overflow:auto;
+      white-space:pre-wrap;
+      line-height:1.4;
+      border:1px solid #111;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.02);
+    }
+    .small { font-size:13px; color:#9ca3af; margin-top:6px; }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <h1>Employee Management System</h1>
+    <div class="menu">
+      <button id="addBtn">1. Add Employee</button>
+      <button id="listBtn">2. List Employees</button>
+      <button id="removeBtn">3. Remove Employee</button>
+      <button id="exitBtn">4. Exit</button>
+    </div>
+    <div class="small">Use the buttons to perform actions. Prompts will ask for inputs.</div>
+  </div>
+
+  <div class="output" id="console">
+Employee Management System
+1. Add Employee
+2. List Employees
+3. Remove Employee
+4. Exit
+
+Enter your choice: 
+  </div>
+
+  <script>
+    const out = document.getElementById("console");
+    const addBtn = document.getElementById("addBtn");
+    const listBtn = document.getElementById("listBtn");
+    const removeBtn = document.getElementById("removeBtn");
+    const exitBtn = document.getElementById("exitBtn");
+
+    let employees = [
+      { name: "Alice", id: "E101" },
+      { name: "Bob", id: "E102" },
+      { name: "Charlie", id: "E103" },
+    ];
+
+    function append(text = "") {
+      out.textContent += text + "\n";
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function showMenuPrompt(choice) {
+      append("");
+      append("Enter your choice: " + choice);
+      append("");
+    }
+
+    addBtn.addEventListener("click", () => {
+      showMenuPrompt(1);
+      const name = prompt("Enter employee name:");
+      if (name === null) { append("Add cancelled."); append(""); return; }
+      const id = prompt("Enter employee ID:");
+      if (id === null) { append("Add cancelled."); append(""); return; }
+      employees.push({ name: name.trim(), id: id.trim() });
+      append(`Employee ${name.trim()} (ID: ${id.trim()}) added successfully.`);
+    });
+
+    listBtn.addEventListener("click", () => {
+      showMenuPrompt(2);
+      append("Employee List:");
+      if (employees.length === 0) {
+        append("No employees found.");
+        return;
+      }
+      employees.forEach((emp, i) => {
+        append(`${i + 1}. Name: ${emp.name}, ID: ${emp.id}`);
+      });
+    });
+
+    removeBtn.addEventListener("click", () => {
+      showMenuPrompt(3);
+      const id = prompt("Enter employee ID to remove:");
+      if (id === null) { append("Remove cancelled."); append(""); return; }
+      const idx = employees.findIndex(e => e.id === id.trim());
+      if (idx !== -1) {
+        const removed = employees.splice(idx, 1)[0];
+        append(`Employee ${removed.name} (ID: ${removed.id}) removed successfully.`);
+      } else {
+        append("Employee not found!");
+      }
+    });
+
+    exitBtn.addEventListener("click", () => {
+      showMenuPrompt(4);
+      append("Exiting... Goodbye!");
+      addBtn.disabled = true;
+      listBtn.disabled = true;
+      removeBtn.disabled = true;
+      exitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
